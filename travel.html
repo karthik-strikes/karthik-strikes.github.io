@@ -439,6 +439,8 @@ let width = 1, height = 1, dpr = 1, radius = 1;
 let lon = -86, lat = 25, zoom = 1, selected = -1, keyPin = -1;
 let solarLon = 0, solarLat = 0;
 let flight = null, plotted = [];
+let holdUntil = 0; // after a pin is opened, the globe stops spinning until the next click or 30 s
+const HOLD_MS = 30000;
 let frame = 0, previousTime = null, lastPaint = -Infinity;
 let down = null, hoverPoint = null, moved = false, pinch = 0;
 const fingers = new Map();
@@ -625,7 +627,7 @@ function animate(now){
     const f=flight,t=clamp((now-f.start)/f.duration,0,1),ease=t*t*(3-2*t);
     lon=wrap(f.lon+f.delta*ease);lat=f.lat+(f.targetLat-f.lat)*ease;zoom=f.zoom+(f.targetZoom-f.zoom)*ease;
     if(t===1)flight=null;
-  }else if(!fingers.size){
+  }else if(!fingers.size&&!(holdUntil>now)){
     lon=wrap(lon+dt*(motion.matches ? .00065 : .0032));
   }
   if(now-lastPaint>=1000/32||fingers.size||flight){
@@ -679,7 +681,7 @@ function selectPostcard(place) {
 
 function openNote(id){
   if(id<0||id>=PLACES.length)return;
-  selected=id;const p=PLACES[id];
+  selected=id;const p=PLACES[id];holdUntil=performance.now()+HOLD_MS;
   $('place').textContent=p.n;$('where').textContent=p.r+' · '+p.k;
   $('memory').textContent=p.note||'';$('memory').hidden=!p.note;$('fact').textContent=p.fact||'';
   $('post-code').textContent=[states[p.r],countries[p.k]].filter(Boolean).join(', ');
@@ -690,6 +692,7 @@ function openNote(id){
   if(matchMedia('(max-width:760px)').matches)sheet.scrollIntoView({block:'nearest',behavior:motion.matches?'instant':'smooth'});
 }
 function closeNote(restoreFocus=true){
+  holdUntil=0;
   if(selected<0)return;
   selected=-1;sheet.hidden=true;$('main').classList.remove('reading');
   if(restoreFocus)canvas.focus({preventScroll:true});
