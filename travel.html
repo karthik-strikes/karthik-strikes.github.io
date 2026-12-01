@@ -561,8 +561,8 @@ function layoutPins(){
     if(s.depth>.045 && s.x>-16 && s.x<width+16 && s.y>-16 && s.y<height+16)
       pts.push({id,x:s.x,y:s.y,originX:s.x,originY:s.y,depth:s.depth});
   });
-  // Separate neighbouring dots just enough to tap them. A hairline retains the true location.
-  const gap=width<500?17:14;
+  // Nudge overlapping dots apart just enough to tap them; zooming in separates close places.
+  const gap=width<500?12:10;
   for(let pass=0;pass<6;pass++)for(let a=0;a<pts.length;a++)for(let b=a+1;b<pts.length;b++){
     const p=pts[a],q=pts[b];
     const dx=q.x-p.x || .01,dy=q.y-p.y,dist=Math.hypot(dx,dy);
@@ -595,12 +595,6 @@ function render(){
   radius=.486*Math.min(width,height)*zoom;
   paintEarth();plotted=layoutPins();
   const hover=hit(hoverPoint);canvas.classList.toggle('onpin',hover>=0);
-  for(const p of plotted){
-    if(Math.hypot(p.x-p.originX,p.y-p.originY)>2){
-      ctx.beginPath();ctx.moveTo(p.originX,p.originY);ctx.lineTo(p.x,p.y);
-      ctx.lineWidth=1;ctx.strokeStyle='#bcaa88';ctx.stroke();
-    }
-  }
   const home = plotted.find(p => p.id === homeIndex);
   if (home) {
     const pulse = motion.matches ? 0.5 : (1 + Math.sin(performance.now() / 720)) / 2;
