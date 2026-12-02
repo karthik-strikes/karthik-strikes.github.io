@@ -637,6 +637,7 @@ let solarLon = 0, solarLat = 0;
 let flight = null, plotted = [];
 let homeLabelUntil = 0;
 let holdUntil = 0; // after a pin is opened, the globe stops spinning until the next click or 30 s
+let autoZoomFrom = null; // zoom level before a small-country zoom-in, restored when the card closes
 const HOLD_MS = 30000;
 let frame = 0, previousTime = null, lastPaint = -Infinity;
 let down = null, hoverPoint = null, moved = false, pinch = 0;
@@ -1127,7 +1128,7 @@ function openNote(id){
 function zoomToSmallCountry(p){
   const polygons=shapesByIso.get(countryISO[p.k]);
   const r=.486*Math.min(width,height)*zoom;   // globe radius now, even before the first frame is drawn
-  if(!polygons||Math.min(width,height)<50)return;
+  if(!polygons||Math.min(width,height)<50){zoomBackOut();return}
   // measure the country's largest piece (mainland), not islands or overseas parts
   let span=0;
   for(const rings of polygons){
@@ -1135,10 +1136,18 @@ function zoomToSmallCountry(p){
     for(const [x,y] of rings[0]){west=Math.min(west,x);east=Math.max(east,x);south=Math.min(south,y);north=Math.max(north,y)}
     span=Math.max(span,Math.max((east-west)*Math.cos(p.c[1]*RAD),north-south)*RAD*r);
   }
-  if(span>0&&span<80)fly(p.c[0],p.c[1],clamp(zoom*1.25,zoom,1.25));  // a gentle zoom keeps the globe's edge in view
+  if(span>0&&span<80){
+    if(autoZoomFrom===null)autoZoomFrom=zoom;
+    fly(p.c[0],p.c[1],Math.max(autoZoomFrom,1.25));  // a gentle zoom keeps the globe's edge in view
+  }else zoomBackOut();
+}
+function zoomBackOut(){
+  if(autoZoomFrom===null)return;
+  const back=autoZoomFrom;autoZoomFrom=null;
+  fly(lon,lat,back);
 }
 function closeNote(restoreFocus=true){
-  holdUntil=0;
+  holdUntil=0;zoomBackOut();
   if(selected<0)return;
   const headlineBefore=headline.getBoundingClientRect();
   stopCardMotion();lastCardChange=-Infinity;
@@ -1147,7 +1156,7 @@ function closeNote(restoreFocus=true){
   if(restoreFocus)canvas.focus({preventScroll:true});
   if(restoreFocus && matchMedia('(max-width:760px)').matches)canvas.scrollIntoView({block:'nearest',behavior:motion.matches?'instant':'smooth'});
 }
-function changeZoom(target){flight=null;zoom=clamp(target,.85,5);lastPaint=-Infinity;schedule()}
+function changeZoom(target){autoZoomFrom=null;flight=null;zoom=clamp(target,.85,5);lastPaint=-Infinity;schedule()}
 function goHome(){
   closeNote(false);keyPin=-1;hoverPoint=null;
   homeLabelUntil = performance.now() + 2200;
