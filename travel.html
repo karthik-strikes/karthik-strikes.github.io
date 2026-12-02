@@ -863,9 +863,11 @@ function flyHomeFrom(origin,name){
     for(let i=0;i<=steps;i++)points.push(slerpLonLat(origin,homePlace.c,i/steps));
     homeTrail={points,name,start:performance.now()};
   }
-  autoZoomFrom=null;holdUntil=0;
+  autoZoomFrom=null;
   homeLabelUntil=performance.now()+2200;
   fly(homePlace.c[0],homePlace.c[1],1,homeTrail?1690:760);
+  // rest on Philly until the trail has faded (3.5 s), then spin again
+  holdUntil=performance.now()+(homeTrail?4000:2200);
 }
 function drawHomeTrail(){
   if(!homeTrail)return;
