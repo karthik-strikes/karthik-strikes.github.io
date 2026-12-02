@@ -636,9 +636,9 @@ let lon = -86, lat = 25, zoom = 1, selected = -1, keyPin = -1;
 let solarLon = 0, solarLat = 0;
 let flight = null, plotted = [];
 let homeLabelUntil = 0;
-let holdUntil = 0; // after a pin is opened, the globe stops spinning until the next click or 30 s
+let holdUntil = 0; // after a pin is opened, the globe stops spinning until the next click or 12 s
 let autoZoomFrom = null; // zoom level before a small-country zoom-in, restored when the card closes
-const HOLD_MS = 30000;
+const HOLD_MS = 12000;
 let frame = 0, previousTime = null, lastPaint = -Infinity;
 let down = null, hoverPoint = null, moved = false, pinch = 0;
 const fingers = new Map();
