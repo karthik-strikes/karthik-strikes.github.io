@@ -636,9 +636,9 @@ let lon = -86, lat = 25, zoom = 1, selected = -1, keyPin = -1;
 let solarLon = 0, solarLat = 0;
 let flight = null, plotted = [];
 let homeLabelUntil = 0;
-let holdUntil = 0; // after a pin is opened, the globe stops spinning until the next click or 12 s
+let holdUntil = 0; // after a pin is opened, the globe stops spinning until the next click or 6 s, then zooms back out
 let autoZoomFrom = null; // zoom level before a small-country zoom-in, restored when the card closes
-const HOLD_MS = 12000;
+const HOLD_MS = 6000;
 let frame = 0, previousTime = null, lastPaint = -Infinity;
 let down = null, hoverPoint = null, moved = false, pinch = 0;
 const fingers = new Map();
@@ -950,6 +950,7 @@ function animate(now){
   frame=0;if(document.hidden){previousTime=null;return}
   const dt=previousTime===null?0:Math.min(100,Math.max(0,now-previousTime));
   previousTime=now;
+  if(holdUntil&&now>=holdUntil){holdUntil=0;zoomBackOut()}  // hold over: zoom back out, then keep spinning
   if(flight){
     const f=flight,t=clamp((now-f.start)/f.duration,0,1),ease=t*t*(3-2*t);
     lon=wrap(f.lon+f.delta*ease);lat=f.lat+(f.targetLat-f.lat)*ease;zoom=f.zoom+(f.targetZoom-f.zoom)*ease;
