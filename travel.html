@@ -484,6 +484,11 @@ nav .cv{color:var(--green)}
 #entry.evening #photo-coords{color:var(--print-meta)}
 #entry.evening .print-distance{color:var(--print-distance)}
 
+
+/* Personal note and a fact under each place on the card */
+#entry.evening .print-note{margin:10px auto 0;max-width:30ch;font:italic 17px/1.3 var(--serif);color:var(--print-title);text-wrap:balance}
+#entry.evening .print-fact{margin:10px auto 0;max-width:34ch;font:13px/1.5 var(--sans,sans-serif);color:var(--print-meta);text-wrap:pretty}
+
 /* Header shared with the other pages (copied from assets/site.css so it matches exactly) */
 header.masthead{position:sticky;top:0;z-index:10;background:#faf7f2;border-bottom:1px solid #e7e1d5;line-height:normal}
 header.masthead .masthead-inner{width:auto;max-width:1000px;min-height:0;margin:0 auto;padding:22px 24px 18px;
@@ -538,6 +543,8 @@ header.masthead .nav-links a.active{color:#1d1b17;border-bottom-color:#2f6b4a}
 <div class="print-copy" id="paper-story"><div id="story-ink">
 <h2 id="place" tabindex="-1"></h2><span id="photo-coords"></span>
 <p id="range" class="print-distance"></p>
+<p id="card-note" class="print-note" hidden></p>
+<p id="card-fact" class="print-fact"></p>
 </div></div>
 </article>
 </main>
@@ -1022,6 +1029,7 @@ function openNote(id){
   zoomToSmallCountry(p);
   $('place').textContent=p.n;$('where').textContent=p.r+' · '+p.k;
   $('memory').textContent=p.note||'';$('memory').hidden=!p.note;$('fact').textContent=p.fact||'';
+  $('card-note').textContent=p.note||'';$('card-note').hidden=!p.note;$('card-fact').textContent=p.fact||'';$('card-fact').hidden=!p.fact;
   $('post-code').textContent=[states[p.r],countries[p.k]].filter(Boolean).join(', ');
   $('map-link').href=p.maps||'https://www.google.com/maps/search/?api=1&query='+p.c[1]+','+p.c[0];
   $('range').textContent=distanceFromHome(p).toLocaleString('en-US')+' km from Philly';
