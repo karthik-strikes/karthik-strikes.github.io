@@ -813,6 +813,36 @@ function traceCountry(iso){
   }
   return drawn;
 }
+// A pulsing ring and the country's name mark small countries (Austria, Hungary) while their card is open.
+const extents=new Map();
+function countryExtent(iso){
+  if(extents.has(iso))return extents.get(iso);
+  let best=null;
+  for(const rings of shapesByIso.get(iso)||[]){
+    let w=180,e=-180,s=90,n=-90;
+    for(const [x,y] of rings[0]){w=Math.min(w,x);e=Math.max(e,x);s=Math.min(s,y);n=Math.max(n,y)}
+    const deg=Math.max((e-w)*Math.cos((n+s)/2*RAD),n-s);
+    if(!best||deg>best.deg)best={c:[(w+e)/2,(n+s)/2],deg};
+  }
+  extents.set(iso,best);return best;
+}
+function drawSpotlight(iso){
+  if(!iso||selected<0||hoverPoint||countryISO[PLACES[selected].k]!==iso)return;
+  const ext=countryExtent(iso);if(!ext)return;
+  const r=ext.deg*RAD*radius/2;if(r>45)return;
+  const c=project(ext.c);if(c.depth<.15)return;
+  const pulse=motion.matches?.5:(1+Math.sin(performance.now()/650))/2;
+  const R=Math.max(24,r+14)+4*pulse;
+  ctx.save();
+  ctx.strokeStyle='rgba(237,249,206,.9)';ctx.lineWidth=1.6;ctx.shadowColor='rgba(213,245,180,.95)';ctx.shadowBlur=12;
+  ctx.beginPath();ctx.arc(c.x,c.y,R,0,2*Math.PI);ctx.stroke();
+  ctx.globalAlpha=.45;ctx.lineWidth=1;ctx.setLineDash([2,5]);
+  ctx.beginPath();ctx.arc(c.x,c.y,R+8,0,2*Math.PI);ctx.stroke();
+  ctx.setLineDash([]);ctx.globalAlpha=1;ctx.shadowColor='rgba(10,20,14,.85)';ctx.shadowBlur=5;
+  ctx.font='italic 500 17px "Cormorant Garamond",Georgia,serif';ctx.fillStyle='#f1fadb';ctx.textAlign='center';ctx.textBaseline='bottom';
+  ctx.fillText(countryNames[iso]||'',c.x,c.y-R-12);
+  ctx.restore();
+}
 function circle(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI)}
 function layoutPins(){
   const pts=[];
@@ -859,6 +889,7 @@ function render(){
   const focused=hover>=0?hover:keyPin>=0?keyPin:selected;
   const country=hover>=0?countryISO[PLACES[hover].k]:hoverPoint?countryUnder(hoverPoint):countryISO[PLACES[focused]?.k];
   paintEarth(country);
+  drawSpotlight(country);
   canvas.classList.toggle('onpin',hover>=0);
   const home = plotted.find(p => p.id === homeIndex);
   if (home) {
@@ -1104,7 +1135,7 @@ function zoomToSmallCountry(p){
     for(const [x,y] of rings[0]){west=Math.min(west,x);east=Math.max(east,x);south=Math.min(south,y);north=Math.max(north,y)}
     span=Math.max(span,Math.max((east-west)*Math.cos(p.c[1]*RAD),north-south)*RAD*r);
   }
-  if(span>0&&span<80)fly(p.c[0],p.c[1],clamp(zoom*130/span,zoom,3.4));
+  if(span>0&&span<80)fly(p.c[0],p.c[1],clamp(zoom*1.25,zoom,1.25));  // a gentle zoom keeps the globe's edge in view
 }
 function closeNote(restoreFocus=true){
   holdUntil=0;
