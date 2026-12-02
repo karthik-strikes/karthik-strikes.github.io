@@ -398,14 +398,42 @@ nav .cv{color:var(--green)}
 .bell-trigger{display:block}
 .bell-art{position:absolute;inset:2% 0 3%;display:block;width:100%;height:95%}
 .bell-trigger .bell-emoji{position:absolute;inset:0}
+
+/* Header shared with the other pages (copied from assets/site.css so it matches exactly) */
+header.masthead{position:sticky;top:0;z-index:10;background:#faf7f2;border-bottom:1px solid #e7e1d5;line-height:normal}
+header.masthead .masthead-inner{width:auto;max-width:1000px;min-height:0;margin:0 auto;padding:22px 24px 18px;
+  display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:baseline;gap:16px}
+header.masthead .nav-name{font-family:'Cormorant Garamond',Georgia,serif;font-size:20px;font-weight:600;line-height:normal;color:#1d1b17;white-space:nowrap;text-decoration:none}
+header.masthead .nav-links{display:flex;gap:22px;font-family:'Public Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;flex-wrap:wrap;justify-content:flex-end}
+header.masthead .nav-links a{color:#6d675c;font-size:inherit;letter-spacing:inherit;line-height:normal;padding:0 0 4px;border-bottom:2px solid transparent;text-decoration:none;transition:color .15s ease,border-color .15s ease}
+header.masthead .nav-links a:hover{color:#1d1b17}
+header.masthead .nav-links a.cv{color:#2f6b4a}
+header.masthead .nav-links a.active{color:#1d1b17;border-bottom-color:#2f6b4a}
+@supports (color: oklch(0.45 0.09 155)){
+  header.masthead .nav-links a.cv{color:oklch(0.45 0.09 155)}
+  header.masthead .nav-links a.active{border-bottom-color:oklch(0.45 0.09 155)}
+}
+@media (max-width:640px){
+  header.masthead .masthead-inner{flex-direction:column;align-items:flex-start;gap:12px;padding:18px 20px 14px}
+  header.masthead .nav-links{justify-content:flex-start;gap:16px;row-gap:8px}
+}
 </style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to travel globe</a>
-<header class="masthead"><div class="masthead-inner">
-<a class="name" href="https://karthik-strikes.github.io/">Sai Karthik Kosuri</a>
-<nav aria-label="Portfolio"><a href="https://karthik-strikes.github.io/research.html">Research</a><a href="https://karthik-strikes.github.io/publications.html">Publications</a><a href="https://karthik-strikes.github.io/experience.html">Experience</a><a href="#main" aria-current="page">Travel</a><a class="cv" href="https://karthik-strikes.github.io/assets/kosuri-cv.pdf">CV ↓</a></nav>
-</div></header>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <a class="nav-name" href="index.html">Sai Karthik Kosuri</a>
+    <nav class="nav-links">
+      <a href="research.html">Research</a>
+      <a href="publications.html">Publications</a>
+      <a href="experience.html">Experience</a>
+      <a class="active" href="travel.html" aria-current="page">Travel</a>
+      <a class="cv" href="assets/kosuri-cv.pdf">CV &darr;</a>
+    </nav>
+  </div>
+</header>
 <main class="spread" id="main">
 <section class="intro" aria-labelledby="title">
 <h1 id="title" aria-label="These days, home is Philly."><span class="headline-line">These days,</span> <span class="headline-line">home is</span> <span class="philly-word" id="philly-word"><span class="philly-name"><span class="philly-ink"><span class="sr">Philly</span><span aria-hidden="true"><span class="philly-letter" style="--delay:293ms">P</span><span class="philly-letter" style="--delay:240ms">h</span><span class="philly-letter" style="--delay:187ms">i</span><span class="philly-letter" style="--delay:134ms">l</span><span class="philly-letter" style="--delay:81ms">l</span><span class="philly-letter" style="--delay:28ms">y</span></span><svg class="philly-stroke" aria-hidden="true" viewBox="0 0 100 11" preserveAspectRatio="none"><path pathLength="1" d="M2 7.7C22 5.2 38 6.9 58 5.3S84 3.6 98 4.5"/></svg></span>.</span><span class="philly-bell"><button type="button" class="bell-trigger" id="ring-bell" title="Ring the Liberty Bell and return to Philadelphia" aria-label="Ring the Liberty Bell and return to Philadelphia" aria-keyshortcuts="H"><picture class="bell-art"><source media="(prefers-reduced-motion: no-preference)" type="image/webp" srcset="assets/travel/bell-ringing.webp"><img class="bell-emoji" alt="" width="369" height="384" src="assets/travel/bell.webp" draggable="false"></picture></button></span></span></h1>
