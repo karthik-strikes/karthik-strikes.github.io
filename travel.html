@@ -1080,7 +1080,7 @@ function openNote(id){
   $('card-note').textContent=p.note||'';$('card-note').hidden=!p.note;$('card-fact').textContent=p.fact||'';$('card-fact').hidden=!p.fact;
   $('post-code').textContent=[states[p.r],countries[p.k]].filter(Boolean).join(', ');
   $('map-link').href=p.maps||'https://www.google.com/maps/search/?api=1&query='+p.c[1]+','+p.c[0];
-  $('range').textContent=distanceFromHome(p).toLocaleString('en-US')+' km from Philly';
+  $('range').textContent=distanceFromHome(p).toLocaleString('en-US')+' km from Philly'+(id===homeIndex?' 😂':'');
   selectPostcard(p);updateClock();sheet.hidden=false;$('main').classList.add('reading');
   if(opening)settleHeadline(headlineBefore);
   showCardMotion(opening,rapid);
