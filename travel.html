@@ -767,6 +767,14 @@ function paintEarth(country) {
     ctx.fillStyle=dotColors[i];ctx.fill();
   }
   ctx.save();
+  // Light the country's shape too, so small countries (Austria, Hungary) glow even when pins cover their few dots.
+  for(const iso of luminous.keys()){
+    const level=glowLevels.get(iso);
+    if(!level||!traceCountry(iso))continue;
+    ctx.globalAlpha=.16*level;ctx.fillStyle='#d5f5b4';ctx.fill('evenodd');
+    ctx.globalAlpha=.85*level;ctx.strokeStyle='#edf9ce';ctx.lineWidth=1.4;ctx.lineJoin='round';
+    ctx.shadowColor='rgba(213,245,180,.9)';ctx.shadowBlur=8;ctx.stroke();ctx.shadowBlur=0;
+  }
   for(const [iso,points] of luminous){
     const level=glowLevels.get(iso);
     for(const [scale,alpha,color] of [[3.0,.09,'#d5f5b4'],[1.9,.22,'#d5f5b4'],[1.12,.95,'#edf9ce']]){
@@ -779,6 +787,23 @@ function paintEarth(country) {
     }
   }
   ctx.restore();
+}
+const shapesByIso=new Map();
+for(const [iso,polygons] of boundaries)shapesByIso.set(iso,(shapesByIso.get(iso)||[]).concat(polygons));
+function traceCountry(iso){
+  const polygons=shapesByIso.get(iso);
+  if(!polygons)return false;
+  ctx.beginPath();let drawn=false;
+  for(const rings of polygons)for(const ring of rings){
+    let pen=false,whole=true;
+    for(const c of ring){
+      const p=project(c);
+      if(p.depth<.02){pen=false;whole=false;continue}
+      if(pen)ctx.lineTo(p.x,p.y);else{ctx.moveTo(p.x,p.y);pen=true;drawn=true}
+    }
+    if(whole&&pen)ctx.closePath();
+  }
+  return drawn;
 }
 function circle(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI)}
 function layoutPins(){
@@ -994,6 +1019,7 @@ function openNote(id){
   lastCardChange=now;
   stopCardMotion();
   homeLabelUntil=0;selected=id;const p=PLACES[id];holdUntil=performance.now()+HOLD_MS;
+  zoomToSmallCountry(p);
   $('place').textContent=p.n;$('where').textContent=p.r+' · '+p.k;
   $('memory').textContent=p.note||'';$('memory').hidden=!p.note;$('fact').textContent=p.fact||'';
   $('post-code').textContent=[states[p.r],countries[p.k]].filter(Boolean).join(', ');
@@ -1008,6 +1034,21 @@ function openNote(id){
   } else {
     $('announce').textContent=p.n+' postcard opened.';
   }
+}
+// Small countries (Austria, Hungary) are only a few pixels wide at full-globe zoom and their pins hide the glow,
+// so opening one of their places zooms in until the country is clearly visible.
+function zoomToSmallCountry(p){
+  const polygons=shapesByIso.get(countryISO[p.k]);
+  const r=.486*Math.min(width,height)*zoom;   // globe radius now, even before the first frame is drawn
+  if(!polygons||Math.min(width,height)<50)return;
+  // measure the country's largest piece (mainland), not islands or overseas parts
+  let span=0;
+  for(const rings of polygons){
+    let west=180,east=-180,south=90,north=-90;
+    for(const [x,y] of rings[0]){west=Math.min(west,x);east=Math.max(east,x);south=Math.min(south,y);north=Math.max(north,y)}
+    span=Math.max(span,Math.max((east-west)*Math.cos(p.c[1]*RAD),north-south)*RAD*r);
+  }
+  if(span>0&&span<80)fly(p.c[0],p.c[1],clamp(zoom*130/span,zoom,3.4));
 }
 function closeNote(restoreFocus=true){
   holdUntil=0;
