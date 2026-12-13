@@ -71,7 +71,7 @@
       <article>
         <h3>Keeping systematic reviews auditable when AI does the extraction</h3>
         <p>Systematic reviews sit underneath clinical guidelines, and their authority comes from protocol: two reviewers extract every study independently, an adjudicator settles disagreements, and each value stays traceable to the passage it came from. That protocol is also what makes naive LLM assistance unusable, however good the model is.</p>
-        <p>EviStreams is a no-code platform that inserts human judgment at three points instead of one. A domain expert defines typed fields rather than prompts, approves a structured decomposition before any code runs, then resolves a reviewer-blinded dual review into an auditable consensus export. Evaluating four clinical corpora across three frontier model families produced the result I did not expect: extraction quality is shaped far more by the field specification than by which model runs it.</p>
+        <p>EviStreams is a no-code platform that inserts human judgment at three points instead of one. A domain expert defines typed fields rather than prompts, approves a structured decomposition before any code runs, then resolves a reviewer-blinded dual review into an auditable consensus export. Across four clinical corpora and three frontier model families, adding extraction hints, rules and examples to field specifications improved macro-F1 in 40 of 51 model&ndash;form comparisons (78%).</p>
         <div class="links">
           <a href="publications.html">EMNLP 2026</a>
           <a href="https://evistreams.com/demo" target="_blank" rel="noopener noreferrer">Live demo</a>
